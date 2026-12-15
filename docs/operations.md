@@ -34,7 +34,9 @@ bandwidthctl --watch
 | 卸载 | `/opt/bandwidthctl/install.sh uninstall`。停服务、撤规则、删除受管文件，保留配置。完全卸载时在该命令末尾添加 `--purge`，仅额外删除产品配置文件 |
 | 日志 | `journalctl -u bandwidthctl.service -n 50` 与 `systemctl show bandwidthctl.service -p NRestarts` |
 
-正常停止、停用和主机重启会清空临时上限。异常重启会尽力恢复尚有效的上限。需要稳定保留策略时使用配置和试用流程。命令补全随安装写入系统 Bash、Zsh 补全目录，新会话需要启用对应 shell 的补全机制。
+正常停止、停用和主机重启会清空临时上限。异常重启会尽力恢复尚有效的上限。需要稳定保留策略时使用配置和试用流程。仅有打包或文档修订时，可在新发布包中使用 `./install.sh upgrade --packaging-only`。它会核对文件清单，要求运行代码、启动入口和服务单元一致，允许版本常量更新。服务和队列保持运行。`--version` 反映已安装版本，状态 JSON 的 `version` 在服务下次启动前仍为当前进程的版本。校验未通过时按完整升级处理。
+
+命令补全随安装写入系统 Bash、Zsh 补全目录，新会话需要启用对应 shell 的补全机制。
 
 ## 文件与权限
 

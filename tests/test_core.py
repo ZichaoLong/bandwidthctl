@@ -237,6 +237,53 @@ class Identity(unittest.TestCase):
 
 
 class Packaging(unittest.TestCase):
+    def test_self_removal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(
+                [ROOT / "install.sh", "install", "--destdir", root], check=True, capture_output=True
+            )
+            installed = root / "opt/bandwidthctl"
+            rt = root / "run/bandwidthctl/private"
+            rt.mkdir(parents=True)
+            (rt / "daemon.lock").touch()
+            subprocess.run(
+                [installed / "install.sh", "uninstall", "--destdir", root, "--purge"],
+                cwd=installed,
+                check=True,
+                capture_output=True,
+            )
+            self.assertFalse(installed.exists())
+            self.assertFalse(rt.parent.exists())
+            self.assertFalse((root / "etc/bandwidthctl/config.toml").exists())
+
+    def test_packaging_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def call(*args):
+                return subprocess.run(
+                    [ROOT / "install.sh", *args, "--destdir", root], capture_output=True, check=True
+                )
+
+            call("install")
+            runtime = root / "opt/bandwidthctl/src/bandwidthctl/service.py"
+            before = runtime.stat().st_ino
+            call("upgrade", "--packaging-only")
+            self.assertEqual(before, runtime.stat().st_ino)
+            runtime.write_text("# different runtime")
+            import hashlib
+
+            manifest = root / "var/lib/bandwidthctl/installed.json"
+            data = json.loads(manifest.read_text())
+            data["files"][str(runtime.relative_to(root))] = hashlib.sha256(
+                runtime.read_bytes()
+            ).hexdigest()
+            manifest.write_text(json.dumps(data))
+            with self.assertRaises(subprocess.CalledProcessError):
+                call("upgrade", "--packaging-only")
+            self.assertEqual(runtime.read_text(), "# different runtime")
+
     def test_offline(self):
         with tempfile.TemporaryDirectory() as root:
 
