@@ -1,0 +1,53 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ['3.9', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit and packaging tests
+        run: |
+          python -IBm unittest discover -s tests -v
+          bash -n install.sh
+          bash -n packaging/bandwidthctl.bash
+          python -IB packaging/build.py
+          cp dist/SHA256SUMS /tmp/expected
+          python -IB packaging/build.py
+          cmp /tmp/expected dist/SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
+          tar xzf dist/bandwidthctl-*.tar.gz -C /tmp
+          (cd /tmp/bandwidthctl-* && python -IBm unittest discover -s tests)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(./bandwidthctl --version | cut -d' ' -f2)"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.13'
+        with:
+          name: bandwidthctl
+          path: dist/*
+  network:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check kernel support and run traffic in isolated namespaces
+        run: |
+          if ! sudo modprobe ifb numifbs=0; then
+            sudo apt-get update
+            sudo apt-get install -y linux-modules-extra-$(uname -r)
+            sudo modprobe ifb numifbs=0
+          fi
+          sudo unshare -n -- python3 -IBu tests/netns.py

@@ -1,0 +1,15 @@
+#compdef bandwidthctl
+local -a bw_commands
+bw_commands=('status:查看速率和告警' 'check:核对实际队列' 'doctor:检查环境' 'limit:临时限制账户' 'clear:恢复公平共享' 'trial:限时试用' 'enable:确认并启用' 'disable:撤销规则' 'help:使用帮助')
+if (( CURRENT == 2 )) || [[ $words[2] == help ]]; then
+    _describe '命令' bw_commands
+elif [[ $words[2] == (limit|clear) ]] && (( CURRENT == 3 )); then
+    _users
+else
+    case $words[2] in
+        status) _values '选项' --watch --json ;;
+        limit) _values '选项' --download --upload --duration ;;
+        trial) _values '选项' --duration ;;
+    esac
+fi
+return 0

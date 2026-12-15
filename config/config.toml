@@ -1,0 +1,30 @@
+# 示例配置。安装前请核对接口、实际带宽、登录端口和程序路径。
+interface = "eth0"
+download_mbps = 80
+upload_mbps = 40
+login_mbps = 2
+ssh_ports = [22]
+ssh_executables = ["/usr/sbin/sshd", "/usr/lib/openssh/sshd-session", "/usr/libexec/openssh/sshd-session"]
+
+# 空列表按 UID 范围管理。指定组后取主组或附加组匹配的账户。
+groups = []
+uid_min = 1000
+uid_max = 65533
+subuid_file = "/etc/subuid"
+registry_file = ""
+
+# 附加内网，默认已有私网、共享地址和保留网段。
+bypass = []
+
+# 包含 root、unknown 两份。上下行速率均为十进制 Mbit/s。
+slots = 64
+max_flows = 8192
+poll_seconds = 1
+audit_seconds = 15
+unknown_percent = 15
+alert_seconds = 30
+capacity_percent = 85
+download_target_ms = 150
+download_interval_ms = 500
+upload_target_ms = 20
+upload_interval_ms = 150
