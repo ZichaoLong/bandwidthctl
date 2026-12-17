@@ -18,6 +18,18 @@ CFG = config.parse(TEXT)
 
 
 class Policy(unittest.TestCase):
+    def test_optional_socket_cgroup_diagnostics(self):
+        record = "0 0 192.0.2.1:42 192.0.2.2:53 uid:124 ino:12 cgroup:unreachable:ae"
+        for msg in ("Failed to find cgroup2 mount", "Failed to open cgroup2 by ID"):
+            result = subprocess.CompletedProcess([], 0, record, msg + "\n" + msg)
+            with patch.object(identity, "run", return_value=result):
+                self.assertEqual(identity.query("ss", "-HuenOa"), record)
+                with self.assertRaises(RuntimeError):
+                    identity.query("ip", "-j")
+                result.stderr += "\nCannot open netlink socket"
+                with self.assertRaises(RuntimeError):
+                    identity.query("ss", "-HtenO")
+
     def test_config(self):
         for bad in [
             "bad=2",

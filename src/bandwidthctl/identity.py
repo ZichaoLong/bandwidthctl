@@ -122,9 +122,13 @@ def allocate(names, previous, capacity):
 
 def query(*args):
     result = run(*args, timeout=4)
+    # ss -e optionally resolves a socket's creation cgroup. The creator
+    # can have exited. UID and inode remain available, and process identity
+    # is verified independently using the live SSH FDs and /proc.
+    optional = {"Failed to find cgroup2 mount", "Failed to open cgroup2 by ID"}
     if any(
-        s.strip() and s.strip() != "Failed to find cgroup2 mount"
-        for s in result.stderr.splitlines()
+        line.strip() and (args[0] != "ss" or line.strip() not in optional)
+        for line in result.stderr.splitlines()
     ):
         raise RuntimeError("unexpected kernel diagnostics from " + args[0])
     return result.stdout
