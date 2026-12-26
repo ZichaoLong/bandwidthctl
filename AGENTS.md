@@ -13,3 +13,5 @@
 `src/bandwidthctl/` 中按 config、identity、queues、link、service、cli 分工。更新承诺同时修改设计、受影响的帮助、变更记录和测试。先跑 `python3 -IBm unittest discover -s tests` 和两次 `python3 -IB packaging/build.py` 比对归档。涉及内核行为时在隔离网络运行 tests/netns.py，压力对照按工程说明。CI 的合成 SSH 不覆盖实际登录。
 
 只发布干净提交。归档和 SHA256SUMS 由同一标签生成，下载后复核。卸载保留配置，清除要单独选择。站点参数、例外账户和凭据留给部署方。
+
+接手时先查安装及未完成事务、实际队列和管理连接。继承现有决定，改变取舍需说明依据、代价与退路并取得明确同意。退出时将提交、发布、实际运行版本、验收及剩余条件交给部署方。历史授权不续用。
